@@ -1,0 +1,9 @@
+/build/
+*.o
+*.exe
+/app
+/test_app
+/electrolab
+/electrolab_tests
+/circuit.txt
+.env
