@@ -1,6 +1,7 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <array>
 
 using namespace std;
 
@@ -16,6 +17,31 @@ bool isValidResistance(double resistance) {
         return false;
     }
     return true;
+}
+
+bool areValidResistors(const array<double, 3>& resistors) {
+    for (double r : resistors) {
+        if (isValidResistance(r) == false) {
+            return false;
+        }
+    }
+    return true;
+}
+
+double calculateSeriesResistance(const array<double, 3>& resistors) {
+    double sum = 0.0;
+    for (double r : resistors) {
+        sum = sum + r;
+    }
+    return sum;
+}
+
+double calculateParallelResistance(const array<double, 3>& resistors) {
+    double conductance = 0.0;
+    for (double r : resistors) {
+        conductance = conductance + (1.0 / r);
+    }
+    return 1.0 / conductance;
 }
 
 double calculateCurrent(double voltage, double resistance) {
@@ -34,7 +60,6 @@ bool isNearlyEqual(double a, double b, double eps = 1e-6) {
 }
 
 int main() {
-
     assert(isValidVoltage(0.0) == true);
     assert(isValidVoltage(12.5) == true);
     assert(isValidVoltage(1e6) == true);
@@ -65,6 +90,43 @@ int main() {
     assert(isNearlyEqual(current3, 0.0) == true);
     assert(isNearlyEqual(power3, 0.0) == true);
 
-    cout << "all v0.2 unit tests passed successfully!\n";
+    array<double, 3> validArray = {100.0, 200.0, 300.0};
+    array<double, 3> zeroArray = {100.0, 0.0, 200.0};
+    array<double, 3> negativeArray = {100.0, -50.0, 200.0};
+    array<double, 3> outOfRangeArray = {0.0001, 100.0, 200.0};
+
+    assert(areValidResistors(validArray) == true);
+    assert(areValidResistors(zeroArray) == false);
+    assert(areValidResistors(negativeArray) == false);
+    assert(areValidResistors(outOfRangeArray) == false);
+
+    double reqSeries = calculateSeriesResistance(validArray);
+    double iSeries = calculateCurrent(12.0, reqSeries);
+    double pSeries = calculatePower(12.0, iSeries);
+    assert(isNearlyEqual(reqSeries, 600.0) == true);
+    assert(isNearlyEqual(iSeries, 0.02) == true);
+    assert(isNearlyEqual(pSeries, 0.24) == true);
+
+    array<double, 3> equalParallel = {300.0, 300.0, 300.0};
+    double reqEqual = calculateParallelResistance(equalParallel);
+    double iEqual = calculateCurrent(12.0, reqEqual);
+    double pEqual = calculatePower(12.0, iEqual);
+    assert(isNearlyEqual(reqEqual, 100.0) == true);
+    assert(isNearlyEqual(iEqual, 0.12) == true);
+    assert(isNearlyEqual(pEqual, 1.44) == true);
+
+    double reqParallel = calculateParallelResistance(validArray);
+    double iParallel = calculateCurrent(12.0, reqParallel);
+    double pParallel = calculatePower(12.0, iParallel);
+    assert(isNearlyEqual(reqParallel, 600.0 / 11.0) == true);
+    assert(isNearlyEqual(iParallel, 0.22) == true);
+    assert(isNearlyEqual(pParallel, 2.64) == true);
+
+    double iZeroVolt = calculateCurrent(0.0, reqSeries);
+    double pZeroVolt = calculatePower(0.0, iZeroVolt);
+    assert(isNearlyEqual(iZeroVolt, 0.0) == true);
+    assert(isNearlyEqual(pZeroVolt, 0.0) == true);
+
+    cout << "all v0.3 unit tests passed successfully!\n";
     return 0;
 }
